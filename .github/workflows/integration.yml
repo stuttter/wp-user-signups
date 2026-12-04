@@ -23,12 +23,12 @@ jobs:
             wordpress: '6.4'
             php: '7.4'
             multisite: false
-          - label: WordPress 7.1 / PHP 8.4 / single-site
-            wordpress: '7.1'
+          - label: WordPress 7.2 / PHP 8.4 / single-site
+            wordpress: '7.2'
             php: '8.4'
             multisite: false
-          - label: WordPress 7.1 / PHP 8.4 / multisite
-            wordpress: '7.1'
+          - label: WordPress 7.2 / PHP 8.4 / multisite
+            wordpress: '7.2'
             php: '8.4'
             multisite: true
     services:
