@@ -21,14 +21,17 @@ jobs:
         include:
           - label: WordPress 6.4 / PHP 7.4 / single-site
             wordpress: '6.4'
+            download_url: ''
             php: '7.4'
             multisite: false
           - label: WordPress 7.2 / PHP 8.4 / single-site
-            wordpress: '7.2'
+            wordpress: '7.2-RC4'
+            download_url: 'https://downloads.wordpress.org/release/wordpress-7.2-RC4.zip'
             php: '8.4'
             multisite: false
           - label: WordPress 7.2 / PHP 8.4 / multisite
-            wordpress: '7.2'
+            wordpress: '7.2-RC4'
+            download_url: 'https://downloads.wordpress.org/release/wordpress-7.2-RC4.zip'
             php: '8.4'
             multisite: true
     services:
@@ -62,11 +65,16 @@ jobs:
       - name: Install WordPress
         env:
           WP_VERSION: ${{ matrix.wordpress }}
+          WP_DOWNLOAD_URL: ${{ matrix.download_url }}
           MULTISITE: ${{ matrix.multisite }}
         shell: bash
         run: |
           wordpress_root="${RUNNER_TEMP}/wordpress"
-          wp core download --version="${WP_VERSION}" --path="${wordpress_root}"
+          if [[ -n "${WP_DOWNLOAD_URL}" ]]; then
+            wp core download "${WP_DOWNLOAD_URL}" --path="${wordpress_root}"
+          else
+            wp core download --version="${WP_VERSION}" --path="${wordpress_root}"
+          fi
           wp config create \
             --path="${wordpress_root}" \
             --dbname=wordpress_tests \
