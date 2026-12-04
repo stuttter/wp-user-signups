@@ -75,6 +75,13 @@ jobs:
           else
             wp core download --version="${WP_VERSION}" --path="${wordpress_root}"
           fi
+
+          actual_wordpress_version="$(wp core version --path="${wordpress_root}")"
+          if [[ "${actual_wordpress_version}" != "${WP_VERSION}" ]]; then
+            echo "Expected WordPress ${WP_VERSION}, downloaded ${actual_wordpress_version}." >&2
+            exit 1
+          fi
+
           wp config create \
             --path="${wordpress_root}" \
             --dbname=wordpress_tests \
