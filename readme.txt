@@ -9,7 +9,7 @@ Contributors:      johnjamesjacoby
 Tags:              user, signups, admin, multisite
 Requires PHP:      7.4
 Requires at least: 6.4
-Tested up to:      7.1
+Tested up to:      7.2
 Stable tag:        5.1.1
 
 Manage user and site sign-ups in WordPress.
