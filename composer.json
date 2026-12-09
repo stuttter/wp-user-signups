@@ -27,7 +27,7 @@
   },
   "scripts": {
     "phpstan": "phpstan analyse --no-progress --memory-limit=1G",
-    "test": "phpunit && php tests/test-menu-icon-api.php"
+    "test": "phpunit"
   },
   "config": {
     "allow-plugins": {

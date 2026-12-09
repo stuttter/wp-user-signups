@@ -9,7 +9,7 @@
 // Exit if accessed directly
 defined( 'ABSPATH' ) || exit;
 
-// Icons
+// Icons.
 add_action( 'init', 'wp_signups_register_icons' );
 
 // Assets
