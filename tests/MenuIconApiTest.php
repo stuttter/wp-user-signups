@@ -7,6 +7,9 @@
 
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Tests the registered admin menu icon path.
+ */
 final class MenuIconApiTest extends TestCase {
 	/**
 	 * Verify registration, fallback, and registered icon selection.
