@@ -24,7 +24,7 @@ function wp_signups_register_icons() {
 		return;
 	}
 
-	wp_register_icon_collection(
+	$registered = wp_register_icon_collection(
 		'wp-user-signups',
 		array(
 			'label'       => __( 'WP User Signups', 'wp-user-signups' ),
@@ -32,6 +32,9 @@ function wp_signups_register_icons() {
 			'public'      => false,
 		)
 	);
+	if ( ! $registered ) {
+		return;
+	}
 
 	wp_register_icon(
 		'wp-user-signups/user-signup',
@@ -54,6 +57,8 @@ function wp_signups_register_icons() {
  */
 function wp_signups_get_menu_icon() {
 	return function_exists( 'wp_is_valid_icon_name' )
+		&& function_exists( 'wp_get_icon' )
+		&& '' !== wp_get_icon( 'wp-user-signups/user-signup' )
 		? 'wp-user-signups/user-signup'
 		: 'dashicons-flag';
 }
