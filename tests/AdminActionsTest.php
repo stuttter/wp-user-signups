@@ -63,4 +63,12 @@ final class AdminActionsTest extends TestCase {
 
 		$this->assertArrayNotHasKey( 'check_admin_referer', $GLOBALS['wpus_test']['calls'] ?? array() );
 	}
+
+	/**
+	 * Verify the Dashicon fallback when the Icons API is unavailable.
+	 */
+	public function test_menu_icon_uses_dashicon_fallback_without_icons_api(): void {
+		$this->assertFalse( function_exists( 'wp_is_valid_icon_name' ) );
+		$this->assertSame( 'dashicons-flag', wp_signups_get_menu_icon() );
+	}
 }

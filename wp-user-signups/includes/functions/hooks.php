@@ -9,6 +9,9 @@
 // Exit if accessed directly
 defined( 'ABSPATH' ) || exit;
 
+// Icons.
+add_action( 'init', 'wp_signups_register_icons' );
+
 // Assets
 add_action( 'admin_print_styles-toplevel_page_signups',     'wp_signups_admin_enqueue_scripts' );
 add_action( 'admin_print_styles-toplevel_page_signup_edit', 'wp_signups_admin_enqueue_scripts' );
