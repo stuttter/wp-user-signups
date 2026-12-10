@@ -1,30 +1,25 @@
+# Managed by stuttter/.github fleet standards. Do not edit locally.
 name: Dependabot auto-merge
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows:
+      - Plugin CI
+    types:
+      - completed
 
 permissions:
+  actions: read
+  checks: read
   contents: write
   pull-requests: write
 
 jobs:
-  queue:
-    if: github.actor == 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Read trusted Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Queue development-only patch updates
-        if: >-
-          steps.metadata.outputs.dependency-type == 'direct:development' &&
-          steps.metadata.outputs.update-type == 'version-update:semver-patch'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PULL_REQUEST: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --squash "${PULL_REQUEST}"
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.pull_requests[0] != null &&
+      github.event.workflow_run.pull_requests[0].head.repo.id == github.event.repository.id
+    uses: stuttter/.github/.github/workflows/wordpress-plugin-dependabot-automerge.yml@76f721530a68c281a460d0314276de57c28c4349
