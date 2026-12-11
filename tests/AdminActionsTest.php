@@ -19,7 +19,18 @@ function check_admin_referer( $action ) {
 	return null === $result ? true : $result;
 }
 
+function current_user_can( $capability, ...$args ) {
+	return (bool) wpus_test_call( __FUNCTION__, array_merge( array( $capability ), $args ) );
+}
+
+function get_site_option( $option, $default = false ) {
+	$result = wpus_test_call( __FUNCTION__, array( $option, $default ) );
+
+	return null === $result ? $default : $result;
+}
+
 require_once dirname( __DIR__ ) . '/wp-user-signups/includes/functions/admin.php';
+require_once dirname( __DIR__ ) . '/wp-user-signups/includes/functions/capabilities.php';
 
 final class AdminActionsTest extends TestCase {
 	protected function setUp(): void {
@@ -62,6 +73,119 @@ final class AdminActionsTest extends TestCase {
 		wp_signups_check_action_nonce( 'edit' );
 
 		$this->assertArrayNotHasKey( 'check_admin_referer', $GLOBALS['wpus_test']['calls'] ?? array() );
+	}
+
+	/**
+	 * Give the current user a capability in the test harness.
+	 *
+	 * @param string $granted Capability to grant.
+	 */
+	private function grant_capability( string $granted ): void {
+		$GLOBALS['wpus_test']['callbacks']['current_user_can'] = static function( $capability ) use ( $granted ) {
+			return $granted === $capability;
+		};
+	}
+
+	/** Users with the create_sites capability can add site details. */
+	public function test_user_with_create_sites_can_add_site_details(): void {
+		$GLOBALS['wpus_test']['multisite']                  = true;
+		$GLOBALS['wpus_test']['returns']['get_site_option'] = 'none';
+		$this->grant_capability( 'create_sites' );
+
+		$this->assertTrue( wp_signups_current_user_can_create_sites() );
+	}
+
+	/** Network registration that allows sites and users permits site details. */
+	public function test_registration_allowing_sites_and_users_permits_site_details(): void {
+		$GLOBALS['wpus_test']['multisite']                  = true;
+		$GLOBALS['wpus_test']['returns']['get_site_option'] = 'all';
+
+		$this->assertTrue( wp_signups_current_user_can_create_sites() );
+		$this->assertSame(
+			array( 'registration', 'none' ),
+			$GLOBALS['wpus_test']['calls']['get_site_option'][0]
+		);
+	}
+
+	/**
+	 * Other registration settings do not permit site details without create_sites.
+	 *
+	 * @dataProvider data_registration_settings_without_new_user_sites
+	 *
+	 * @param string $registration Network registration setting.
+	 */
+	public function test_other_registration_settings_deny_site_details( string $registration ): void {
+		$GLOBALS['wpus_test']['multisite']                  = true;
+		$GLOBALS['wpus_test']['returns']['get_site_option'] = $registration;
+
+		$this->assertFalse( wp_signups_current_user_can_create_sites() );
+	}
+
+	/**
+	 * Registration settings that do not allow new users to register sites.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public function data_registration_settings_without_new_user_sites(): array {
+		return array(
+			'none' => array( 'none' ),
+			'user' => array( 'user' ),
+			'blog' => array( 'blog' ),
+		);
+	}
+
+	/** The core wpmu_active_signup filter applies to the registration setting. */
+	public function test_registration_setting_respects_wpmu_active_signup_filter(): void {
+		$GLOBALS['wpus_test']['multisite']                                = true;
+		$GLOBALS['wpus_test']['returns']['get_site_option']               = 'none';
+		$GLOBALS['wpus_test']['returns']['apply_filters:wpmu_active_signup'] = 'all';
+
+		$this->assertTrue( wp_signups_current_user_can_create_sites() );
+	}
+
+	/** Site details are never available on single-site installations. */
+	public function test_single_site_does_not_permit_site_details(): void {
+		$GLOBALS['wpus_test']['returns']['get_site_option'] = 'all';
+		$this->grant_capability( 'create_sites' );
+
+		$this->assertFalse( wp_signups_current_user_can_create_sites() );
+	}
+
+	/** Submitted site details are dropped when the user cannot create sites. */
+	public function test_submitted_site_fields_are_removed_without_permission(): void {
+		$GLOBALS['wpus_test']['multisite']                  = true;
+		$GLOBALS['wpus_test']['returns']['get_site_option'] = 'user';
+
+		$this->assertSame(
+			array(
+				'user_login' => 'newuser',
+				'user_email' => 'new@example.test',
+			),
+			wp_signups_filter_submitted_site_fields(
+				array(
+					'domain'     => 'site.example.test',
+					'path'       => '/new/',
+					'title'      => 'New site',
+					'user_login' => 'newuser',
+					'user_email' => 'new@example.test',
+				)
+			)
+		);
+	}
+
+	/** Submitted site details are kept when the user can create sites. */
+	public function test_submitted_site_fields_are_kept_with_permission(): void {
+		$GLOBALS['wpus_test']['multisite'] = true;
+		$this->grant_capability( 'create_sites' );
+
+		$values = array(
+			'domain'     => 'site.example.test',
+			'path'       => '/new/',
+			'title'      => 'New site',
+			'user_login' => 'newuser',
+		);
+
+		$this->assertSame( $values, wp_signups_filter_submitted_site_fields( $values ) );
 	}
 
 	/**
