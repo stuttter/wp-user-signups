@@ -257,7 +257,7 @@ function wp_signups_check_action_nonce( $action ) {
 /**
  * Remove site details from submitted values if the user cannot create sites.
  *
- * @since x.y.z
+ * @since 5.2.0
  *
  * @param array<string, mixed> $values Submitted signup values.
  * @return array<string, mixed> Signup values.

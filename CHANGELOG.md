@@ -1,5 +1,8 @@
 ## Unreleased
 
+## 5.2.0 (2026-12-11)
+
+* Add a Core-style signups icon to the WordPress admin
 * Only show and save signup site details when the user can create sites or network registration allows new sites
 
 ## 5.1.2 (2026-12-04)
