@@ -10,7 +10,7 @@ Tags:              user, signups, admin, multisite
 Requires PHP:      7.4
 Requires at least: 6.4
 Tested up to:      7.2
-Stable tag:        5.1.2
+Stable tag:        5.2.0
 
 Manage user and site sign-ups in WordPress.
 
@@ -83,6 +83,10 @@ I'm not really sure! Please test it with your favorite ones and let me know!
 * Development: https://github.com/stuttter/wp-user-signups/discussions
 
 == Changelog ==
+
+= [5.2.0] - 2026-12-11 =
+* Add a Core-style signups icon to the WordPress admin.
+* Only show and save signup site details when the user can create sites or network registration allows new sites.
 
 = [5.1.2] - 2026-12-04 =
 * Declare compatibility with WordPress 7.2.
