@@ -19,14 +19,28 @@ function check_admin_referer( $action ) {
 	return null === $result ? true : $result;
 }
 
+/**
+ * Test whether the current user has a capability.
+ *
+ * @param string $capability Capability name.
+ * @param mixed  ...$args    Additional capability arguments.
+ * @return bool
+ */
 function current_user_can( $capability, ...$args ) {
 	return (bool) wpus_test_call( __FUNCTION__, array_merge( array( $capability ), $args ) );
 }
 
-function get_site_option( $option, $default = false ) {
-	$result = wpus_test_call( __FUNCTION__, array( $option, $default ) );
+/**
+ * Get a network option from the test harness.
+ *
+ * @param string $option        Option name.
+ * @param mixed  $default_value Default value.
+ * @return mixed
+ */
+function get_site_option( $option, $default_value = false ) {
+	$result = wpus_test_call( __FUNCTION__, array( $option, $default_value ) );
 
-	return null === $result ? $default : $result;
+	return null === $result ? $default_value : $result;
 }
 
 require_once dirname( __DIR__ ) . '/wp-user-signups/includes/functions/admin.php';
@@ -81,7 +95,7 @@ final class AdminActionsTest extends TestCase {
 	 * @param string $granted Capability to grant.
 	 */
 	private function grant_capability( string $granted ): void {
-		$GLOBALS['wpus_test']['callbacks']['current_user_can'] = static function( $capability ) use ( $granted ) {
+		$GLOBALS['wpus_test']['callbacks']['current_user_can'] = static function ( $capability ) use ( $granted ) {
 			return $granted === $capability;
 		};
 	}
@@ -136,9 +150,11 @@ final class AdminActionsTest extends TestCase {
 
 	/** The core wpmu_active_signup filter applies to the registration setting. */
 	public function test_registration_setting_respects_wpmu_active_signup_filter(): void {
-		$GLOBALS['wpus_test']['multisite']                                = true;
-		$GLOBALS['wpus_test']['returns']['get_site_option']               = 'none';
-		$GLOBALS['wpus_test']['returns']['apply_filters:wpmu_active_signup'] = 'all';
+		$GLOBALS['wpus_test']['multisite'] = true;
+		$GLOBALS['wpus_test']['returns']   = array(
+			'get_site_option'                  => 'none',
+			'apply_filters:wpmu_active_signup' => 'all',
+		);
 
 		$this->assertTrue( wp_signups_current_user_can_create_sites() );
 	}
