@@ -48,3 +48,28 @@ function wp_signups_map_meta_cap( $caps = array(), $cap = '', $user_id = 0, $arg
 	// Filter and return
 	return apply_filters( 'wp_signups_map_meta_cap', $caps, $cap, $user_id, $args );
 }
+
+/**
+ * Whether the current user may enter site details for a signup.
+ *
+ * Allowed on multisite when the user can create sites, or when the network
+ * registration setting lets new users register both an account and a site.
+ *
+ * @since 5.2.0
+ *
+ * @return bool
+ */
+function wp_signups_current_user_can_create_sites() {
+	if ( ! wp_signups_is_multisite() ) {
+		return false;
+	}
+
+	if ( current_user_can( 'create_sites' ) ) {
+		return true;
+	}
+
+	/** This filter is documented in wp-signup.php */
+	$active_signup = apply_filters( 'wpmu_active_signup', get_site_option( 'registration', 'none' ) );
+
+	return 'all' === $active_signup;
+}

@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Only show and save signup site details when the user can create sites or network registration allows new sites
+
 ## 5.1.2 (2026-12-04)
 
 * Declare compatibility with WordPress 7.2

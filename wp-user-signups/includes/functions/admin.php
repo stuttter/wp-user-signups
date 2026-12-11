@@ -255,6 +255,30 @@ function wp_signups_check_action_nonce( $action ) {
 }
 
 /**
+ * Remove site details from submitted values if the user cannot create sites.
+ *
+ * @since x.y.z
+ *
+ * @param array<string, mixed> $values Submitted signup values.
+ * @return array<string, mixed> Signup values.
+ */
+function wp_signups_filter_submitted_site_fields( $values ) {
+	if ( wp_signups_current_user_can_create_sites() ) {
+		return $values;
+	}
+
+	// Omitted keys leave an existing signup's stored site details unchanged.
+	return array_diff_key(
+		$values,
+		array(
+			'domain' => true,
+			'path'   => true,
+			'title'  => true,
+		)
+	);
+}
+
+/**
  * Handle submission of the list page
  *
  * Handles bulk actions for the list page. Redirects back to itself after
@@ -379,7 +403,7 @@ function wp_signups_handle_actions() {
 			}
 
 			// Update
-			$values = wp_unslash( $_POST );
+			$values = wp_signups_filter_submitted_site_fields( wp_unslash( $_POST ) );
 			$result = $signup->update( $values );
 
 			// Bail if an error occurred
@@ -397,7 +421,7 @@ function wp_signups_handle_actions() {
 			check_admin_referer( 'signup_add' );
 
 			// Update
-			$values = wp_unslash( $_POST );
+			$values = wp_signups_filter_submitted_site_fields( wp_unslash( $_POST ) );
 			$result = WP_Signup::create( $values );
 
 			// Bail if an error occurred
@@ -468,7 +492,7 @@ function wp_signups_output_edit_page() {
 	?>
 
 	<form method="post" action="<?php echo esc_url( $action_url ); ?>" novalidate="novalidate">
-		<?php if ( wp_signups_is_multisite() ) : ?>
+		<?php if ( wp_signups_current_user_can_create_sites() ) : ?>
 			<h3><?php esc_html_e( 'Site', 'wp-user-signups' ); ?></h3>
 			<p><?php esc_html_e( 'These details are for a new site at the same time as a user. (Empty if there is no site.)', 'wp-user-signups' ); ?></p>
 			<table class="form-table">
