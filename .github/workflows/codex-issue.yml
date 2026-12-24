@@ -15,7 +15,7 @@ permissions: {}
 jobs:
   draft:
     if: "${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'codex: ready' }}"
-    uses: stuttter/.github/.github/workflows/codex-issue.yml@main
+    uses: stuttter/.github/.github/workflows/codex-issue.yml@f9079ead8667fe7a6639ba9ed141c48946704119
     permissions:
       contents: write
       issues: write
@@ -25,3 +25,6 @@ jobs:
       base-branch: master
     secrets:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      FLEET_SIGNING_KEY: ${{ secrets.FLEET_SIGNING_KEY }}
+      FLEET_SIGNING_PUBLIC_KEY: ${{ secrets.FLEET_SIGNING_PUBLIC_KEY }}
+      FLEET_SIGNING_EMAIL: ${{ secrets.FLEET_SIGNING_EMAIL }}
